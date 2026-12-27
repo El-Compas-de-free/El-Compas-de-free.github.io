@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Compás</title>
+<meta name="claude:search" content="Periódico digital de rap y freestyle: FMS, Red Bull Batalla y el under de Madrid. Se leen crónicas y entrevistas en un diseño de prensa clásica; solo su autor puede publicar.">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--papel:#f4f4f1;--tinta:#151515;--gris:#5c5c59;--azul:#2233b8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--papel:#161618;--tinta:#ececE8;--gris:#a3a39e;--azul:#93a0ff;color-scheme:dark}}
+:root[data-theme=dark]{--papel:#161618;--tinta:#ececE8;--gris:#a3a39e;--azul:#93a0ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:18px/1.55 Newsreader,Georgia,serif;overflow-wrap:anywhere}
+main,header{max-width:960px;margin:auto;padding:0 18px}
+header{text-align:center;padding-top:18px}
+h1{font:400 clamp(3.2rem,15vw,7rem)/1 UnifrakturMaguntia,serif;margin:0}
+h1 a,h2 a{color:inherit;text-decoration:none}
+.sub{font-style:italic;color:var(--gris);margin:4px 0 12px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;border-top:4px double;border-bottom:1px solid;padding:6px 0}
+button{font:inherit;cursor:pointer;background:none;color:inherit;border:1px solid;padding:6px 14px}
+nav button{border:0;padding:4px 0}
+nav button[aria-pressed=true]{color:var(--azul);font-weight:700;border-bottom:3px solid}
+button.p{background:var(--tinta);color:var(--papel)}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+#lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}
+article{border-bottom:1px solid;padding:18px 0}
+article.lead{grid-column:1/-1;text-align:center}
+h2{font-size:1.5rem;line-height:1.1;margin:0 0 8px}
+.lead h2,.full h2{font-size:clamp(2rem,7vw,3.6rem)}
+.meta{color:var(--azul);font-size:.9rem}
+.entra{color:var(--gris);margin:6px 0}
+.full{max-width:66ch;margin:auto;border:0}
+.cuerpo{white-space:pre-wrap}
+article:not(.full){color:var(--gris);font-size:.88rem}
+article:not(.full) h2,article.lead:not(.full) h2{font-size:1.2rem}
+article.lead:not(.full) h2{font-size:clamp(1.5rem,5vw,2.2rem)}
+article:not(.full) .meta{color:var(--gris)}
+img{display:block;max-width:100%;max-height:70vh;margin:10px auto;object-fit:contain}
+article:not(.full):not(.lead) img{width:100%;height:170px;object-fit:cover}
+article.lead:not(.full) img{max-height:340px}
+form{max-width:66ch;margin:16px auto;display:grid;gap:10px}
+label{display:grid;gap:2px;font-weight:700}
+input,select,textarea{font:inherit;font-weight:400;width:100%;background:transparent;color:inherit;border:1px solid var(--gris);padding:8px}
+option{background:var(--papel)}
+[hidden]{display:none!important}
+#aviso{text-align:center;color:var(--gris)}
+.dia-sep{grid-column:1/-1;text-align:center;font-size:1rem;border-top:4px double;border-bottom:1px solid;padding:6px 0;margin:28px 0 0}
+.dia-sep::first-letter{text-transform:uppercase}
+</style></head><body>
+<header>
+<h1><a href="#portada">El Compás</a></h1>
+<p class="sub">Diario de rap y freestyle desde Madrid</p>
+<nav id="nav"></nav>
+<select id="subf" aria-label="Subapartado" style="max-width:420px;display:block;margin:12px auto 0" hidden></select>
+<input id="buscar" type="search" placeholder="Buscar un nombre o un tema" aria-label="Buscar artículos" style="max-width:420px;display:block;margin:12px auto 0">
+<div class="barra">
+<button id="nuevo" class="p" hidden>Escribir artículo</button>
+<button id="subir" class="p" hidden>Subir foto del día</button><input id="fotoDia" type="file" accept="image/*" hidden>
+<button id="copiar">Copiar enlace</button>
+</div>
+</header>
+<main>
+<p id="aviso" role="status">Cargando la edición…</p>
+<form id="f" hidden>
+<label>Titular<input id="titulo" required maxlength="160"></label>
+<label>Sección<select id="seccion"></select></label>
+<label id="subL">Subapartado<select id="subtipo"></select></label>
+<label id="nuevoSubL" hidden>Nombre del nuevo subtipo<input id="nuevoSub" maxlength="40"></label>
+<label>Foto principal<input id="fotoP" type="file" accept="image/*"></label>
+<label>Entradilla<input id="entradilla" maxlength="300"></label>
+<label>Foto de la entradilla<input id="fotoE" type="file" accept="image/*"></label>
+<label id="quitarL" hidden><span><input id="quitar" type="checkbox" style="width:auto"> Quitar las fotos actuales</span></label>
+<label>Firma<input id="firma" maxlength="80"></label>
+<label>Texto<textarea id="cuerpo" rows="14" required maxlength="60000"></textarea></label>
+<div class="barra"><button class="p" id="pub">Publicar</button><button type="button" id="cancelar">Cerrar</button></div>
+</form>
+<div id="lista"></div>
+</main>
+<script>
+const LINK='https://claude.ai/artifact/5KmC1JhVdR8wFViwhJoiLd';
+const SEC=['Eventos mainstream','Under de Madrid','Entrevistas'];
+const $=id=>document.getElementById(id), campos=['titulo','seccion','entradilla','firma','cuerpo'];
+let arts=[],filtro='Portada',db=null,assets=null,owner=false,editando=null,cargado=false;
+function el(t,txt,c){const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e}
+const EM='Eventos mainstream';
+const BASE=[...['España','Argentina','México','Chile','Perú','Colombia','Caribe','Brasil','Internacional'].map(p=>'FMS '+p),'Red Bull','FU','Royal League'];
+function llenar(id,primero,valor,crear){
+ const s=$(id);s.textContent='';
+ const todos=[...new Set([...BASE,...arts.map(a=>a.subtipo).filter(Boolean)])];
+ s.append(new Option(primero,''),...todos.map(t=>new Option(t,t)));
+ if(crear)s.append(new Option('+ Crear subtipo','+'));
+ s.value=valor||'';
+}
+function ajustar(){
+ const em=$('seccion').value===EM,nuevo=em&&$('subtipo').value==='+';
+ $('subL').hidden=!em;$('nuevoSubL').hidden=!nuevo;$('nuevoSub').required=nuevo;
+}
+function aviso(t){$('aviso').textContent=t}
+function foto(id){const i=el('img');i.src='/_blob/'+encodeURIComponent(id);i.alt='';i.loading='lazy';return i}
+SEC.forEach(s=>$('seccion').append(el('option',s)));
+['Portada',...SEC].forEach(s=>{const b=el('button',s);b.onclick=()=>{filtro=s;$('buscar').value='';location.hash='portada';pintar()};$('nav').append(b)});
+function pintar(){
+ [...$('nav').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===filtro));
+ const L=$('lista');L.textContent='';
+ const id=location.hash.slice(3),uno=location.hash.startsWith('#a-')&&arts.find(a=>a.id===id);
+ const limpio=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const q=limpio($('buscar').value).trim();
+ const em=filtro===EM,sub=$('subf').value;
+ $('subf').hidden=!em;llenar('subf','Todos los subapartados',sub);
+ const ver=uno?[uno]:arts.filter(a=>q?a.tipo!=='foto'&&limpio([a.titulo,a.entradilla,a.cuerpo,a.firma,a.subtipo].join(' ')).includes(q):filtro==='Portada'?a.tipo==='foto':a.seccion===filtro&&(!em||!sub||a.subtipo===sub));
+ let dia='';
+ ver.forEach((a,i)=>{
+  const hoy=new Date(a.fecha).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(!uno&&hoy!==dia){dia=hoy;L.append(el('h3',hoy,'dia-sep'))}
+  if(a.tipo==='foto'){
+   const n=el('article','','full dia');
+   n.append(el('div','Foto del '+new Date(a.fecha).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}),'meta'),foto(a.foto));
+   if(owner){const d=el('button','Borrar foto');d.onclick=async()=>{if(d.textContent==='Borrar foto'){d.textContent='Confirmar borrado';return}
+    try{await db.doc('articulos/'+a.id).delete()}catch(x){aviso('No se ha podido borrar. Inténtalo otra vez.')}};n.append(d)}
+   L.append(n);return}
+  const n=el('article','',uno?'full':i===0?'lead':''),h=el('h2'),l=el('a',a.titulo);
+  l.href='#a-'+a.id;h.append(l);
+  const fp=a.fotoPortada||(!uno&&a.fotoEntradilla);
+  if(fp)n.append(foto(fp));
+  n.append(el('div',a.seccion+(a.subtipo?', '+a.subtipo:'')+', '+new Date(a.fecha).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}),'meta'),h,el('p',a.entradilla,'entra'));
+  if(uno&&a.fotoEntradilla)n.append(foto(a.fotoEntradilla));
+  if(a.firma)n.append(el('div','Por '+a.firma));
+  if(uno){n.append(el('p',a.cuerpo,'cuerpo'));
+   const bar=el('div','','barra'),c=el('button','Copiar enlace del artículo');c.onclick=()=>copiar(LINK+'#a-'+a.id);bar.append(c);
+   if(owner){const e=el('button','Editar'),d=el('button','Borrar');e.onclick=()=>abrir(a);
+    d.onclick=async()=>{if(d.textContent==='Borrar'){d.textContent='Confirmar borrado';return}
+     try{await db.doc('articulos/'+a.id).delete();location.hash='portada'}catch(x){aviso('No se ha podido borrar. Inténtalo otra vez.')}};
+    bar.append(e,d)}
+   n.append(bar)}
+  L.append(n)});
+ if(cargado)aviso(ver.length?'':q?'No hay ningún artículo que coincida con la búsqueda.':owner?filtro==='Portada'?'Todavía no hay fotos. Pulsa «Subir foto del día».':'Todavía no hay nada aquí. Pulsa «Escribir artículo».':filtro==='Portada'?'Todavía no hay fotos del día.':'Todavía no hay artículos en esta sección.');
+}
+async function copiar(u){try{await navigator.clipboard.writeText(u);aviso('Enlace copiado')}catch(x){aviso('Copia este enlace: '+u)}}
+function guardarBorrador(){if(!editando)try{localStorage.setItem('borrador',JSON.stringify(campos.map(c=>$(c).value)))}catch(x){}}
+function abrir(a){
+ editando=a||null;$('f').reset();
+ let b=null;try{b=JSON.parse(localStorage.getItem('borrador'))}catch(x){}
+ campos.forEach((c,i)=>{const v=a?a[c]:b&&b[i];if(v)$(c).value=v});
+ $('quitarL').hidden=!(a&&(a.fotoPortada||a.fotoEntradilla));
+ llenar('subtipo','Sin subapartado',a?a.subtipo:filtro===EM?$('subf').value:'',true);ajustar();
+ $('pub').textContent=a?'Guardar cambios':'Publicar';
+ $('f').hidden=false;$('f').scrollIntoView();
+}
+$('f').oninput=guardarBorrador;
+$('buscar').oninput=()=>{if(location.hash.startsWith('#a-'))history.replaceState(null,'','#portada');pintar()};
+$('seccion').onchange=$('subtipo').onchange=ajustar;
+$('subf').onchange=()=>{location.hash='portada';pintar()};
+$('nuevo').onclick=()=>abrir();
+$('subir').onclick=()=>$('fotoDia').click();
+$('fotoDia').onchange=async()=>{
+ const file=$('fotoDia').files[0];if(!file)return;
+ $('subir').disabled=true;aviso('Subiendo foto…');
+ try{const id=(await assets.upload(file)).id;
+  await db.doc('articulos/f'+Date.now()).set({tipo:'foto',foto:id,fecha:Date.now()});
+  filtro='Portada';location.hash='portada';pintar();aviso('Foto publicada')}
+ catch(x){aviso('No se ha podido subir la foto. Inténtalo otra vez.')}
+ $('subir').disabled=false;$('fotoDia').value='';
+};
+$('cancelar').onclick=()=>$('f').hidden=true;
+$('copiar').onclick=()=>copiar(LINK);
+$('f').onsubmit=async e=>{
+ e.preventDefault();$('pub').disabled=true;
+ const d={fecha:editando?editando.fecha:Date.now()};campos.forEach(c=>d[c]=$(c).value.trim());
+ const id=editando?editando.id:'n'+Date.now();
+ const st=$('subtipo').value==='+'?$('nuevoSub').value.trim():$('subtipo').value;
+ if(d.seccion===EM&&st)d.subtipo=st;
+ try{
+  for(const [campo,input] of [['fotoPortada','fotoP'],['fotoEntradilla','fotoE']]){
+   const file=$(input).files[0];
+   if(file){aviso('Subiendo foto…');d[campo]=(await assets.upload(file)).id}
+   else if(editando&&editando[campo]&&!$('quitar').checked)d[campo]=editando[campo];
+  }
+  await db.doc('articulos/'+id).set(d);
+  if(!editando)try{localStorage.removeItem('borrador')}catch(x){}
+  $('f').hidden=true;location.hash='a-'+id}
+ catch(x){aviso('No se ha podido publicar. Tu texto sigue en el formulario; inténtalo otra vez.')}
+ $('pub').disabled=false;
+};
+addEventListener('hashchange',()=>{pintar();scrollTo(0,0)});
+pintar();
+(async()=>{
+ const c=window.claude;
+ db=c?await c.use('db'):null;
+ if(!db){aviso('Para leer el periódico, abre el enlace con tu cuenta de Claude iniciada.');return}
+ const u=await c.use('user');owner=(await u?.isOwner())??false;$('nuevo').hidden=!owner;
+ if(owner)assets=await c.use('assets');
+ $('subir').hidden=!assets;
+ if(!assets)['fotoP','fotoE'].forEach(i=>$(i).parentElement.hidden=true);
+ db.collection('articulos').onSnapshot(s=>{cargado=true;arts=s.docs.map(x=>({...x.data(),id:x.id})).map(a=>['FMS','Red Bull Batalla','FMS y Red Bull'].includes(a.seccion)?{...a,seccion:'Eventos mainstream'}:a).sort((a,b)=>b.fecha-a.fecha);pintar()},
+  ()=>aviso('No se han podido cargar los artículos. Vuelve a abrir la página.'));
+})();
+</script></body></html>
